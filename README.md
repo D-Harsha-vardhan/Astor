@@ -9,12 +9,11 @@ into readable text with numbered element refs (`e1`, `e2`, …), extract
 prices and keywords, and report back. Every agent runs in its own isolated
 session with zero state — nothing leaks between runs.
 
-![Astor home](https://raw.githubusercontent.com/D-Harsha-vardhan/Astor/main/astor-browser-home.html)
-
 ## Download (Windows)
 
-1. Go to the **[Releases](../../releases)** page and download
-   `Astor-Browser-Kit.zip` (or `Astor-Laptop-Kit.zip` for the Python version).
+1. Download `Astor-Browser-Kit.zip` (or `Astor-Laptop-Kit.zip` for the
+   Python version) — ask for the download link, or clone this repo and zip
+   the `desktop` folder yourself.
 2. Unzip it anywhere.
 3. Install **Node.js 18+** from https://nodejs.org (LTS) — only needed for
    the desktop browser kit.
