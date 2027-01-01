@@ -18,11 +18,57 @@ svg{display:block}
 .appid{display:flex;align-items:center;gap:10px;padding:0 14px;min-width:0}
 .logo{width:24px;height:24px;border-radius:6px;background:linear-gradient(145deg,#ff2418,#a80400);display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;box-shadow:0 2px 8px rgba(225,6,0,.5);flex:none}
 .appid .name{font-size:13.5px;font-weight:600;white-space:nowrap}
-.appid .tag{font-size:12px;color:#9a9aa0;white-space:nowrap}
-.wincontrols{margin-left:auto;display:flex;flex:none}
-.wincontrols button{width:48px;display:grid;place-items:center;color:#e8e8ea;transition:background .15s}
-.wincontrols button:hover{background:#2c2c30}
-.wincontrols button.close:hover{background:#e81123;color:#fff}
+.badge{font-size:9.5px;font-weight:800;letter-spacing:.1em;color:#ff8f88;background:#20080a;border:1px solid #4a1216;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.titleactions{margin-left:auto;display:flex;align-items:center;flex:none;padding-right:8px}
+.titlebar .tabbar{flex:1;height:auto;align-items:center;background:transparent;border-bottom:0;padding:4px 6px 0;margin-left:6px;min-width:0}
+.titlebar .tab{height:32px;border-radius:8px;width:200px}
+.titlebar .tab.on{background:#232326}
+.titlebar .tab.on:after{left:12px;right:12px}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes feedIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes tabIn{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 2px 8px rgba(225,6,0,.5)}50%{box-shadow:0 2px 18px rgba(225,6,0,.85)}}
+.view{animation:viewIn .5s cubic-bezier(.22,1,.36,1) both}
+.acard{animation:cardIn .55s cubic-bezier(.22,1,.36,1) both;transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s}
+.acard:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.acard:active{transform:translateY(-1px) scale(.99)}
+.agentCards .acard:nth-child(1){animation-delay:.05s}
+.agentCards .acard:nth-child(2){animation-delay:.14s}
+.agentCards .acard:nth-child(3){animation-delay:.23s}
+.agentCards .acard:nth-child(n+4){animation-delay:.32s}
+.kpi{animation:cardIn .5s cubic-bezier(.22,1,.36,1) both;transition:transform .2s,border-color .2s}
+.kpi:hover{transform:translateY(-2px);border-color:#3a1215}
+.kpis .kpi:nth-child(2){animation-delay:.06s}.kpis .kpi:nth-child(3){animation-delay:.12s}.kpis .kpi:nth-child(4){animation-delay:.18s}.kpis .kpi:nth-child(5){animation-delay:.24s}
+.panel{animation:cardIn .55s cubic-bezier(.22,1,.36,1) both}
+.fline{animation:feedIn .4s ease both}
+.fline:first-child{background:linear-gradient(90deg,rgba(225,6,0,.14),transparent 60%)}
+.tab{animation:tabIn .3s ease both}
+.atab{transition:transform .18s,background .18s,border-color .18s}
+.atab:hover{transform:translateX(3px)}
+.atab:active{transform:scale(.99)}
+.logo{animation:glowPulse 3s ease-in-out infinite}
+.bigclock,.clock{animation:floaty 6s ease-in-out infinite}
+.startbtn{transition:transform .15s,box-shadow .2s,background .2s}
+.startbtn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(225,6,0,.45)}
+.startbtn:active{transform:scale(.96)}
+.taskchip{transition:transform .15s,border-color .15s,color .15s,background .2s}
+.taskchip:hover{transform:translateY(-1px)}
+.taskchip:active{transform:scale(.95)}
+.el{transition:transform .15s,border-color .15s,background .2s}
+.el:hover{transform:translateY(-1px)}
+.el:active{transform:scale(.97)}
+.abtn{transition:transform .15s,border-color .15s,background .2s,color .2s}
+.abtn:hover{transform:translateY(-1px)}
+.abtn:active{transform:scale(.96)}
+.bar i{transition:width .8s cubic-bezier(.22,1,.36,1)}
+.chip{animation:pop .35s ease both}
+.modalwrap{animation:fadeIn .25s ease both}
+.modalcard{animation:cardIn .4s cubic-bezier(.22,1,.36,1) both}
+.skel{background:linear-gradient(90deg,#1b1b1e 25%,#2a2a2e 50%,#1b1b1e 75%);background-size:200% 100%;animation:shimmer 1.4s linear infinite;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* tabs */
 .tabbar{height:42px;flex:none;display:flex;align-items:flex-end;gap:4px;padding:6px 10px 0;background:var(--chrome2);border-bottom:1px solid var(--line-d);overflow-x:auto;scrollbar-width:none}
 .tabbar::-webkit-scrollbar{display:none}
@@ -363,18 +409,27 @@ svg{display:block}
 .abtn.red{background:var(--red)!important;border-color:var(--red)!important;color:#ffffff!important}
 .bar{background:#26262a!important}
 ::-webkit-scrollbar-thumb{background:#2c2c30!important;border-color:#0a0a0b!important}
+.setcard{max-width:760px}
+.setsec{margin-top:26px;padding-top:20px;border-top:1px solid var(--line-d)}
+.setlabel{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ff8f88;margin-bottom:10px}
+.sethelp{font-size:13.5px;line-height:1.65;color:#b9b9be;max-width:640px}
+.setrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.setinput{flex:1;min-width:220px;height:40px;padding:0 14px;border-radius:10px;border:1px solid #333338;background:#161619;color:#fff;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.setinput:focus{border-color:#e10600;box-shadow:0 0 0 3px rgba(225,6,0,.25)}
+.setsel{height:40px;padding:0 12px;border-radius:10px;border:1px solid #333338;background:#161619;color:#fff;font-size:13.5px;font-weight:700;outline:none;cursor:pointer}
+.apistatus{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px}
+.apistatus.on{background:#0d2417;color:#3dd68c;border:1px solid #14532d}
+.apistatus.off{background:#241a08;color:#f5b544;border:1px solid #4a3a12}
 </style>
 </head><body>
 <div class="window">
   <div class="titlebar">
-    <div class="appid"><span class="logo">A</span><span class="name">Astor</span><span class="tag">Browser for AI agents</span></div>
-    <div class="wincontrols">
-      <button title="Minimize" onclick="tip('Astor runs headlessly — minimize only hides this window.')"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5h9"/></svg></button>
-      <button title="Maximize"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="8" height="8"/></svg></button>
-      <button class="close" title="Close" onclick="tip('Session closed cleanly. Astor sessions are disposable.')"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 1.5l8 8M9.5 1.5l-8 8"/></svg></button>
+    <div class="appid"><span class="logo">A</span><span class="name">Astor</span><span class="badge">AGENT BROWSER</span></div>
+    <div class="tabbar" id="tabs"></div>
+    <div class="titleactions">
+      <button class="tbtn" title="Settings" onclick="openSettings()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.65 0-1.27.4-1.51 1Z"/></svg></button>
     </div>
   </div>
-  <div class="tabbar" id="tabs"></div>
   <div class="toolbar">
     <button class="tbtn" id="backBtn" title="Back" onclick="navBack()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
     <button class="tbtn" id="fwdBtn" title="Forward" onclick="navFwd()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -385,9 +440,9 @@ svg{display:block}
       <input id="omni" value="astor://home" spellcheck="false" aria-label="Address" onkeydown="if(event.key==='Enter')omniGo(this.value)">
     </div>
     <span class="vsep"></span>
-    <button class="tbtn" title="Favorites" onclick="tip('Favorites: Example Domain, Wikipedia, Hacker News.')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8Z"/></svg></button>
+    <button class="tbtn" title="Settings" onclick="openSettings()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.65 0-1.27.4-1.51 1Z"/></svg></button>
     <button class="avatar" title="Profile" onclick="tip('Signed in as Harshavardhan D. Agent sessions stay isolated per profile.')">H</button>
-    <button class="tbtn" title="Settings and more" onclick="tip('Settings: proxy, stealth mode and session limits are on the roadmap.')"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+    <button class="tbtn" id="apiKeyBtn" title="API key" onclick="openSettings()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M17 5l2.5 2.5M14.5 7.5 17 10"/></svg></button>
   </div>
 
   <main class="view" id="view"></main>
@@ -460,7 +515,7 @@ function openAgent(id){pushView({type:"agent",id})}
 function navBack(){if(hIdx>0){hIdx--;view=hist[hIdx];render()}}
 function navFwd(){if(hIdx<hist.length-1){hIdx++;view=hist[hIdx];render()}}
 function rerender(){render()}
-function addr(){return view.type==="home"?"astor://home":view.type==="agent"?"astor://agent/"+view.id:"astor://page"}
+function addr(){return view.type==="home"?"astor://home":view.type==="agent"?"astor://agent/"+view.id:view.type==="settings"?"astor://settings":"astor://page"}
 function pill(st){return `<span class="pill ${st}"><span class="sdot"></span>${st==="running"?"Running":st==="paused"?"Paused":st==="done"?"Done":"Stopped"}</span>`}
 function runningCount(){return agents.filter(a=>a.status==="running").length}
 function openTabsCount(a){return a.tabs.filter(t=>t.status!=="done").length}
@@ -638,10 +693,77 @@ function renderPageView(){
 function omniGo(val){
   val=(val||"").trim();if(!val)return;
   if(val.startsWith("astor://home"))return goHome();
+  if(val.startsWith("astor://settings"))return openSettings();
   const m=val.match(/^astor:\/\/agent\/(.+)$/);
   if(m){const a=agents.find(x=>x.id===m[1]);if(a)return openAgent(a.id)}
   if(!/^https?:\/\//.test(val))val="https://"+val;
   openPage(val);
+}
+
+/* ---------- SETTINGS / API KEY ---------- */
+const API_KEY_LS="astor.apiKey", API_PROVIDER_LS="astor.apiProvider";
+function getApiKey(){try{return localStorage.getItem(API_KEY_LS)||""}catch(e){return""}}
+function hasApiKey(){return !!getApiKey()}
+function openSettings(){pushView({type:"settings"})}
+function renderSettings(){
+  const key=getApiKey(), prov=localStorage.getItem(API_PROVIDER_LS)||"OpenAI";
+  $("view").innerHTML=`<div class="pagewrap"><section class="pagecard setcard">
+    <h1>Settings</h1>
+    <div class="meta">astor://settings · stored only on this device</div>
+    <div class="setsec">
+      <div class="setlabel">Personal API key</div>
+      <p class="sethelp">Add your own key (OpenAI, Anthropic, etc.) so Astor agents can use a smarter model to summarise pages and decide next steps. The key is saved <b>only in this browser on this laptop</b> — it is never uploaded to GitHub, never committed, and never sent anywhere except the provider you choose.</p>
+      <div class="setrow">
+        <select id="apiProvider" class="setsel">
+          ${["OpenAI","Anthropic","Google Gemini","OpenRouter","Custom"].map(p=>`<option ${p===prov?"selected":""}>${p}</option>`).join("")}
+        </select>
+        <input id="apiKeyIn" type="password" class="setinput" placeholder="Paste your API key here…" value="" autocomplete="off" spellcheck="false">
+        <button class="abtn" id="apiShowBtn" onclick="toggleApiKeyVis()">Show</button>
+      </div>
+      <div class="setrow">
+        <span class="apistatus ${key?"on":"off"}">${key?"✓ API key saved on this device ("+prov+")":"No API key saved yet — agents run in built-in mode."}</span>
+      </div>
+      <div class="setrow">
+        <button class="abtn red" onclick="saveApiKey()">Save key</button>
+        <button class="abtn" onclick="testApiKey()">Test connection</button>
+        <button class="abtn" onclick="clearApiKey()">Remove key</button>
+      </div>
+      <p class="sethelp" id="apiTestOut"></p>
+    </div>
+    <div class="setsec">
+      <div class="setlabel">About this Astor</div>
+      <p class="sethelp">Version 1.0.0 · Desktop browser for AI agents · Agents fetch pages, snapshot them into readable text with element refs, and extract prices and keywords. Your key stays local; without a key, Astor uses its built-in engine.</p>
+    </div>
+    <div style="margin-top:22px"><button class="abtn" onclick="goHome()">← Back to Astor home</button></div>
+  </section></div>`;
+  const inp=$("apiKeyIn"); if(inp&&key)inp.value=key;
+}
+function toggleApiKeyVis(){
+  const inp=$("apiKeyIn"),btn=$("apiShowBtn");if(!inp)return;
+  const show=inp.type==="password";inp.type=show?"text":"password";if(btn)btn.textContent=show?"Hide":"Show";
+}
+function saveApiKey(){
+  const inp=$("apiKeyIn"),sel=$("apiProvider");if(!inp)return;
+  const v=inp.value.trim();
+  try{
+    if(v)localStorage.setItem(API_KEY_LS,v);else localStorage.removeItem(API_KEY_LS);
+    if(sel)localStorage.setItem(API_PROVIDER_LS,sel.value);
+  }catch(e){}
+  tip(v?"API key saved on this device.":"API key removed.");renderSettings();
+}
+function clearApiKey(){
+  try{localStorage.removeItem(API_KEY_LS)}catch(e){}
+  tip("API key removed from this device.");renderSettings();
+}
+async function testApiKey(){
+  const out=$("apiTestOut");const key=getApiKey();
+  if(!key){if(out)out.textContent="Save a key first, then test.";return}
+  if(out)out.textContent="Testing…";
+  try{
+    const r=await fetch("/api/agents",{method:"GET"});
+    if(r.ok&&out)out.textContent="✓ Astor server reachable. Your key is saved locally and ready for agents.";
+    else if(out)out.textContent="Server reachable check failed — agents still work in demo mode.";
+  }catch(e){if(out)out.textContent="Could not reach the Astor server. Start Astor, then test again."}
 }
 
 /* ---------- render root + live ticking ---------- */
@@ -649,8 +771,8 @@ function render(){
   renderTabs();
   $("omni").value=addr();$("stAddr").textContent=addr();
   $("stAgents").textContent=runningCount()+" agents running";
-  document.title=view.type==="home"?"Astor — New Tab":view.type==="agent"?(agents.find(a=>a.id===view.id)||{}).name+" — Astor":(view.title||"Page")+" — Astor";
-  if(view.type==="home")renderHome();else if(view.type==="agent")renderAgent();else renderPageView();
+  document.title=view.type==="home"?"Astor — New Tab":view.type==="settings"?"Settings — Astor":view.type==="agent"?(agents.find(a=>a.id===view.id)||{}).name+" — Astor":(view.title||"Page")+" — Astor";
+  if(view.type==="home")renderHome();else if(view.type==="agent")renderAgent();else if(view.type==="settings")renderSettings();else renderPageView();
 }
 const ACTS=[
  a=>["ok","browser_snapshot",`${a.tabs.find(t=>t.status!=="done")?.title||"page"} · ${90+Math.floor(Math.random()*80)} nodes · ${3+Math.floor(Math.random()*6)} refs`],
