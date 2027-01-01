@@ -2,7 +2,20 @@
 
 **A browser built for AI agents.**
 
-Astor is your own browser built for AI agents rather than people: you give it a job in plain words — “compare pricing on these sites”, “find the cheapest plan”, “read these pages and tell me what they say” — and its agents open the pages, read them, pick out the prices, names and dates that matter, and come back with a short report based only on what they actually read. Technically, Astor is an agent-native browsing runtime that compiles every fetched document into a deterministic, linearised snapshot — normalised readable text, title metadata, price entities, and a stable reference-addressable element map (`e1`, `e2`, …) — so an agent (yours, via the CLI, or Claude Desktop / Cursor via the MCP stdio server) can navigate, snapshot, click, fill and evaluate without fighting human-oriented browser chrome. Each agent runs in an isolated, stateless session with zero state leaking between runs; with no URL supplied it performs its own web search (DuckDuckGo, Bing fallback, no API key needed), opens the top results, and grounds its summary strictly in fetched evidence — while bot-check pages are classified and honestly reported as blocked instead of silently skipped, and all egress is mediated by an SSRF guard that rejects private and loopback destinations by default.
+Astor is your own browser, made for AI agents instead of people. You give
+it a small job in plain words — “compare prices on these sites”, “find
+the cheapest plan”, “read these pages and tell me what they say” — and
+its agents do the work. They open the pages, read them, note the prices,
+names and dates that matter, and come back with a short report based
+only on what they actually read. If a page will not open, Astor says so
+honestly instead of making something up.
+
+Behind the scenes, Astor turns every page into clean, readable text with
+numbered labels (`e1`, `e2`, …) for each button and link, so an agent can
+navigate, click and fill forms easily. Each agent works alone in its own
+clean session, and if you give no link, the agent searches the web
+itself first. You can also connect Astor to Claude Desktop or Cursor, so
+your AI assistant can browse the web through Astor for you.
 
 ![Astor homepage with Matrix rain wallpaper](docs/images/astor-home-matrix.png)
 
