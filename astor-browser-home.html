@@ -463,6 +463,12 @@ svg{display:block}
 .evidence.warn{background:#241a08!important;border-color:#4a3a12!important;color:#f5b544!important}
 .ts.error{background:#3a3a3e!important;color:#ffffff!important}
 .codebox{background:#0d0d0f!important;border-color:#2c2c30!important;color:#e8e8ea!important}
+/* matrix wallpaper + homepage animation pass */
+.home{position:relative;isolation:isolate}
+.matrix-canvas{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.72}
+.matrix-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 50% 38%,transparent 40%,rgba(5,5,5,.82) 100%),linear-gradient(180deg,rgba(5,5,5,.55),transparent 22%,transparent 72%,rgba(5,5,5,.7))}
+.home-content{position:relative;z-index:2}
+
 </style>
 </head><body>
 <div class="window">
@@ -570,7 +576,9 @@ function renderHome(){
   const h12=hh%12||12;
   const date=now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
   $("view").innerHTML=`<div class="home">
-    <div class="homeTop">
+    <canvas id="matrixRain" class="matrix-canvas" aria-hidden="true"></canvas>
+    <div class="matrix-vignette" aria-hidden="true"></div>
+    <div class="homeTop home-content">
       <div class="welcome">Welcome, <span>Harsha</span></div>
       <div class="bigclock"><span id="clockH">${h12}:${mm}</span></div>
       <div class="dateline2">${date}</div>
@@ -584,7 +592,7 @@ function renderHome(){
         <button class="taskchip" onclick="quickTask(this)">Find "browser" mentions on https://news.ycombinator.com</button>
       </div>
     </div>
-    <div class="agentsRow">
+    <div class="agentsRow home-content">
       <div class="agentsLabel">Agents running <span class="countbadge">${runningCount()}</span></div>
       <div class="agentCards">${agents.map((a,i)=>`
         <button class="acard" onclick="openAgent('${a.id}')">
@@ -595,6 +603,7 @@ function renderHome(){
       </div>
     </div>
   </div>`;
+  startMatrixRain();
 }
 const liveState={ok:false,lastSync:0};
 async function startAgent(preset){
@@ -637,6 +646,77 @@ async function pollAgents(){
     else if(view.type==="home"){renderHome();renderTabs()}
     $("stAgents").textContent=runningCount()+" agents running";
   }catch(e){liveState.ok=false}
+}
+
+/* ---------- MATRIX RAIN WALLPAPER (homepage) ---------- */
+let matrixRAF=null, matrixCanvas=null, matrixTimer=0;
+function startMatrixRain(){
+  stopMatrixRain();
+  const canvas=$("matrixRain");
+  if(!canvas||!canvas.getContext)return;
+  matrixCanvas=canvas;
+  const ctx=canvas.getContext("2d");
+  const view=$("view");
+  const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w=0,h=0,cols=0,drops=[],last=0,visible=true;
+  const FONT=16;
+  const GLYPHS="アカサタナハマヤラワ0123456789ABCDEF<>/\\{}[]#$%&*+=;:ASTORastor01";
+  function resize(){
+    const r=view.getBoundingClientRect();
+    w=Math.max(320,Math.floor(r.width));h=Math.max(320,Math.floor(r.height));
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    canvas.width=w*dpr;canvas.height=h*dpr;
+    canvas.style.width=w+"px";canvas.style.height=h+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    cols=Math.floor(w/FONT);
+    drops=Array.from({length:cols},()=>({y:-Math.random()*28,speed:.7+Math.random()*1.3,trail:Math.floor(5+Math.random()*12)}));
+    ctx.fillStyle="#050505";ctx.fillRect(0,0,w,h);
+  }
+  function draw(now){
+    matrixRAF=requestAnimationFrame(draw);
+    if(!visible||document.hidden)return;
+    if(now-last<50)return; // ~20fps: smooth but light on CPU
+    last=now;
+    ctx.fillStyle="rgba(5,5,5,0.075)";
+    ctx.fillRect(0,0,w,h);
+    ctx.font=FONT+"px 'Cascadia Code',Consolas,monospace";
+    ctx.textAlign="center";
+    for(let i=0;i<cols;i++){
+      const d=drops[i];
+      const ch=GLYPHS[Math.floor(Math.random()*GLYPHS.length)];
+      const x=i*FONT+FONT/2, y=d.y*FONT;
+      ctx.fillStyle="#e10600";
+      ctx.fillText(ch,x,y);
+      ctx.fillStyle="rgba(74,222,128,0.55)";
+      if(d.trail>2)ctx.fillText(GLYPHS[Math.floor(Math.random()*GLYPHS.length)],x,y-FONT);
+      d.y+=d.speed;
+      if(y>h&&Math.random()>.972){d.y=0;d.speed=.7+Math.random()*1.3;d.trail=Math.floor(5+Math.random()*12)}
+    }
+  }
+  resize();
+  window.addEventListener("resize",resize);
+  matrixCanvas._astorCleanup=()=>{window.removeEventListener("resize",resize)};
+  const io=("IntersectionObserver" in window)?new IntersectionObserver(es=>{visible=es[0].isIntersecting},{threshold:0}):null;
+  if(io)io.observe(canvas);
+  matrixCanvas._astorIO=io;
+  if(reduceMotion){
+    // Reduced motion: paint one static frame, no loop.
+    draw(performance.now());
+    cancelAnimationFrame(matrixRAF);matrixRAF=null;
+  }else{
+    matrixRAF=requestAnimationFrame(draw);
+  }
+  matrixTimer=setInterval(()=>{if(view.type!=="home")stopMatrixRain()},800);
+}
+function stopMatrixRain(){
+  if(matrixRAF)cancelAnimationFrame(matrixRAF);
+  matrixRAF=null;
+  if(matrixTimer){clearInterval(matrixTimer);matrixTimer=0}
+  if(matrixCanvas){
+    if(matrixCanvas._astorCleanup)matrixCanvas._astorCleanup();
+    if(matrixCanvas._astorIO)matrixCanvas._astorIO.disconnect();
+    matrixCanvas=null;
+  }
 }
 
 /* ---------- AGENT PAGE ---------- */
@@ -888,6 +968,7 @@ async function testApiKey(){
 
 /* ---------- render root + live ticking ---------- */
 function render(){
+  if(view.type!=="home")stopMatrixRain();
   renderTabs();
   $("omni").value=addr();$("stAddr").textContent=addr();
   $("stAgents").textContent=runningCount()+" agents running";
