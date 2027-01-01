@@ -13,6 +13,34 @@ top results, and summarises them. Pages behind bot-checks are marked
 honestly as blocked instead of silently skipped. Every agent runs in its
 own isolated session with zero state — nothing leaks between runs.
 
+**In simple words:** Astor is a browser made for AI, not for people. You
+type a small job in plain words — for example, “find the cheapest price
+for this product” or “read these three pages and tell me what they say” —
+and Astor sends its own helpers to do the work. They open the pages,
+read them like a person would, pick out the important parts (prices,
+names, dates), and come back with a short, honest report based only on
+what they actually read. If a page refuses to open, Astor tells you
+instead of making something up. You can also connect Astor to Claude
+Desktop or Cursor, so your AI assistant can use Astor to browse the web
+for you.
+
+**In complex words:** Astor is an agent-native browsing runtime that
+decouples perception, planning, and actuation from the human-oriented
+chrome of legacy browsers. Each agent executes within an isolated,
+stateless session and compiles fetched documents into a deterministic,
+linearised snapshot — normalised readable text, title metadata, price
+entities extracted via typed pattern recognition, and a stable
+reference-addressable element map (`e1`, `e2`, …) that supports
+tool-mediated interaction (navigate, snapshot, click, fill, evaluate)
+over both a CLI surface and an MCP (Model Context Protocol) stdio
+server. When no URL is supplied, the agent performs autonomous query
+reformulation and search-engine retrieval (DuckDuckGo HTML with Bing
+fallback, including redirect-unwrapping), then grounds its final
+summary strictly in fetched evidence; bot-mitigation interstitials are
+classified and surfaced as first-class blocked states rather than
+silently elided. All network egress is mediated by an SSRF guard
+rejecting private and loopback destinations by default.
+
 ![Astor homepage with Matrix rain wallpaper](docs/images/astor-home-matrix.png)
 
 ## Download (Windows)

@@ -609,7 +609,7 @@ function renderHome(){
     </div>
     <div class="agentsRow home-content">
       <div class="agentsLabel">Agents running <span class="countbadge">${runningCount()}</span></div>
-      <div class="agentCards">${agents.map((a,i)=>`
+      <div class="agentCards">${agents.slice(0,3).map((a,i)=>`
         <button class="acard" onclick="openAgent('${a.id}')">
           <span class="top"><span class="aico" style="background:${a.color}">${ICONS[a.icon]}</span>
           <span><span class="agentNo">Agent ${i+1}</span><div class="an">${a.name}</div></span>${pill(a.status)}</span>
