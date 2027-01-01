@@ -20,7 +20,7 @@ def _snapshot_for(url: str, allow_private: bool) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="astor", description="Astor: a headless browser for AI agents")
+    parser = argparse.ArgumentParser(prog="astor", description="Astor: the browser that works for AI agents, not against them.")
     parser.add_argument("--allow-private-network", action="store_true",
                         help="Allow private/internal IPs (local dev only)")
     sub = parser.add_subparsers(dest="cmd", required=True)

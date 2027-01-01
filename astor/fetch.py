@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-USER_AGENT = "Astor/0.1 (headless browser for AI agents)"
+USER_AGENT = "Astor/1.0 (the browser that works for AI agents, not against them)"
 
 
 def _is_private_host(host: str) -> bool:

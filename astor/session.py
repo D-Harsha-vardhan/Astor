@@ -17,7 +17,7 @@ class Session:
         self.allow_private = allow_private
         self.client = httpx.Client(
             follow_redirects=True, timeout=15.0,
-            headers={"User-Agent": "Astor/0.1 (headless browser for AI agents)"},
+            headers={"User-Agent": "Astor/1.0 (the browser that works for AI agents, not against them)"},
         )
         self.history: list[str] = []
         self.current: FetchResult | None = None

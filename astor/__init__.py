@@ -1,4 +1,4 @@
-"""Astor: a headless browser for AI agents.
+"""Astor: the browser that works for AI agents, not against them.
 
 Astor gives every agent its own clean, isolated browser session.
 It fetches pages, runs a readable snapshot pipeline, and exposes

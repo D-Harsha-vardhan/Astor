@@ -21,7 +21,7 @@ news, and reference pages. It does not run JavaScript.
 
 ## Stage 2 — Browser-engine backend
 
-- Drive a real headless browser behind the same Astor interface.
+- Drive a real browser engine behind the same Astor interface.
 - If a page returns near-empty text over HTTP, retry it in the engine and
   snapshot that DOM instead. Fast path stays fast; JavaScript apps work.
 - Real `browser_click` and `browser_fill` on any element, by ref.
@@ -36,7 +36,7 @@ news, and reference pages. It does not run JavaScript.
   point at Astor with a one-line endpoint change.
 - Parallel scraping with worker isolation and session recycling.
 - Benchmarks published with method: load time, memory per session, and
-  snapshot success rate, against headless Chrome on the same machine.
+  snapshot success rate, against a standard automated Chrome on the same machine.
 
 ## Principles
 

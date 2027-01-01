@@ -40,7 +40,7 @@ function fetchUrl(target, redirectsLeft = 5) {
     }
     const req = lib.get(target, {
       headers: {
-        'User-Agent': 'Astor/0.1 (headless browser for AI agents)',
+        'User-Agent': 'Astor/1.0 (the browser that works for AI agents, not against them)',
         'Accept': 'text/html,application/xhtml+xml,*/*',
       },
       timeout: 15000,
