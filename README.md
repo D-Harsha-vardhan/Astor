@@ -119,7 +119,8 @@ Task ──► agent parses URLs + goal (prices / keywords / research), or searc
 - `astor/mcp_server.py` — MCP stdio server for Claude Desktop and Cursor
 - `desktop/` — the Astor desktop browser app (own window, built-in JS
   server, no Python required): `main.js`, `server/`, `ui/`
-- `astor-browser-home.html` — the dark browser UI (black / red / white)
+- `astor-browser-home.html` — the dark browser UI (black / red / white),
+  with a Matrix rain wallpaper and staggered animations on the homepage
 
 ## Hosting
 
