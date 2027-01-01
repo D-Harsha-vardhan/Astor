@@ -68,6 +68,15 @@ def _clean(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+_BOT_CHECK_MARKERS = ("just a moment", "verify you are human", "checking your browser",
+                      "please complete the challenge", "are you a robot")
+
+
+def looks_like_bot_check(title: str, text: str) -> bool:
+    head = (title + " " + text[:300]).lower()
+    return any(m in head for m in _BOT_CHECK_MARKERS)
+
+
 def snapshot_from_html(html: str, url: str) -> Snapshot:
     soup = BeautifulSoup(html, "lxml")
 

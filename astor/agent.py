@@ -24,7 +24,8 @@ from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
 from .fetch import fetch
-from .snapshot import snapshot_from_html
+from .search import search as web_search
+from .snapshot import looks_like_bot_check, snapshot_from_html
 
 _URL_RE = re.compile(r"https?://[^\s\"'<>\]]+")
 _BARE_RE = re.compile(r"\b(?:[a-z0-9-]+\.)+(?:com|org|io|dev|net|ai|co|in|info|biz|example)\b[^\s\"'<>\]]*", re.I)
@@ -67,6 +68,17 @@ def goal_for(task: str) -> str:
     return "research"
 
 
+def _search_query(task: str) -> str:
+    """Turn a task with no URLs into a web search query."""
+    q = task.strip()
+    # strip leading instruction verbs so the query is about the topic
+    q = re.sub(r"^(research|find|search|compare|look up|tell me about|what is|who is)\s+",
+               "", q, flags=re.I)
+    q = re.sub(r"\s+(and summarise|summarize|report back|for me|please)$", "", q, flags=re.I)
+    q = re.sub(r"^the\s+", "", q, flags=re.I)
+    return q.strip(" .\"'") or task
+
+
 @dataclass
 class AgentTab:
     title: str = "New page"
@@ -99,6 +111,7 @@ class Agent:
     feed: list = field(default_factory=list)   # [[kind, action, detail], ...] newest first
     stats: dict = field(default_factory=lambda: {"pages": 0, "actions": 0, "tokens": 0})
     keywords: list = field(default_factory=list)
+    summary: str = ""
     _stop: threading.Event = field(default_factory=threading.Event, repr=False)
     _pause: threading.Event = field(default_factory=threading.Event, repr=False)
     _thread: threading.Thread | None = field(default=None, repr=False)
@@ -127,6 +140,7 @@ class Agent:
             "tabs": [t.to_dict() for t in self.tabs],
             "feed": list(self.feed),
             "keywords": self.keywords,
+            "summary": self.summary,
         }
 
 
@@ -155,10 +169,6 @@ class AgentManager:
         urls = extract_urls(task)
         for u in urls:
             agent.tabs.append(AgentTab(title=urlparse(u).netloc or u, url=u))
-        if not urls:
-            agent.tabs.append(AgentTab(
-                title="example.com", url="https://example.com",
-            ))
         agent.log("act", "agent.start", f'task="{task[:80]}"')
         agent.log("ok", "session.start", f"{agent.id} · zero state · goal={agent.goal}")
         with self._lock:
@@ -214,6 +224,10 @@ class AgentManager:
 
     def _run(self, agent: Agent) -> None:
         try:
+            if not agent.tabs:
+                if not self._wait_if_paused(agent):
+                    return
+                self._search_and_queue(agent)
             for tab in agent.tabs:
                 if agent._stop.is_set():
                     break
@@ -223,8 +237,56 @@ class AgentManager:
         finally:
             if agent.status == "running":
                 agent.status = "done"
+                self._summarise(agent)
                 agent.log("ok", "agent.done",
                           f"finished · {agent.stats['pages']} pages · goal={agent.goal}")
+
+    def _search_and_queue(self, agent: Agent) -> None:
+        """No URLs in the task: search the web and queue the top results."""
+        query = _search_query(agent.task)
+        agent.log("act", "search.web", f'"{query}"')
+        try:
+            results = web_search(query, limit=5, allow_private=self.allow_private)
+        except Exception as exc:  # noqa: BLE001
+            agent.log("err", "search.web", f"search failed: {exc}")
+            results = []
+        if not results:
+            agent.log("err", "search.web", "no results found — try adding a specific URL or topic")
+            return
+        source = results[0].source or "web"
+        agent.log("ok", "search.results", f"{len(results)} results via {source}")
+        for r in results:
+            agent.tabs.append(AgentTab(title=r.title, url=r.url))
+
+    def _summarise(self, agent: Agent) -> None:
+        """Build a short evidence-based summary from what was actually read."""
+        done = [t for t in agent.tabs if t.status == "done"]
+        if not done:
+            agent.summary = "No pages could be read. Check the URLs or your connection, then try again."
+            return
+        if agent.goal == "prices":
+            found = []
+            for t in done:
+                if t.prices:
+                    found.append(f"{t.title}: {', '.join(t.prices[:5])}")
+            agent.summary = ("Prices found — " + " · ".join(found)) if found else \
+                "Opened the pages but found no prices on them. The prices may be loaded by scripts Astor cannot run yet."
+        elif agent.goal == "keywords" and agent.keywords:
+            hits = []
+            for t in done:
+                low = t.text.lower()
+                for kw in agent.keywords:
+                    c = low.count(kw.lower())
+                    if c:
+                        hits.append(f"{t.title}: “{kw}” ×{c}")
+            agent.summary = ("Keyword hits — " + " · ".join(hits)) if hits else \
+                f"No mentions of {', '.join(agent.keywords)} found on the {len(done)} page(s) read."
+        else:
+            bits = []
+            for t in done[:4]:
+                snippet = " ".join(t.text.split())[:160]
+                bits.append(f"{t.title} — {snippet}")
+            agent.summary = " ".join(bits)
 
     def _process(self, agent: Agent, tab: AgentTab) -> None:
         tab.status = "reading"
@@ -241,6 +303,14 @@ class AgentManager:
         tab.ms = round(result.elapsed_ms, 1)
         tab.url = result.final_url
         snap = snapshot_from_html(result.html, result.final_url)
+        if looks_like_bot_check(snap.title, snap.text):
+            tab.status = "error"
+            tab.progress = 100
+            tab.title = snap.title or urlparse(tab.url).netloc
+            tab.text = ("This site showed a bot-check page instead of content. "
+                        "Astor cannot read it yet — it needs the browser-engine backend (see roadmap).")
+            agent.log("err", "browser_snapshot", f"{tab.title} · bot-check page, no content read")
+            return
         tab.title = snap.title or urlparse(tab.url).netloc or tab.url
         tab.progress = 60
         agent.stats["pages"] += 1

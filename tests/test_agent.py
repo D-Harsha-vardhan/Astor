@@ -84,3 +84,46 @@ def test_pause_resume_stop(monkeypatch):
     a._thread.join(timeout=10)
     assert mgr.remove(a.id) is True
     assert mgr.get(a.id) is None
+
+
+def test_agent_searches_web_when_no_url(monkeypatch):
+    """A task with no URL must trigger a web search, then open results."""
+    from astor.search import SearchResult
+
+    def fake_search(query, *, limit=8, allow_private=False):
+        assert "AI browsers" in query
+        return [
+            SearchResult(title="Fake Result One", url="https://example.com/one", source="DuckDuckGo"),
+            SearchResult(title="Fake Result Two", url="https://example.com/two", source="DuckDuckGo"),
+        ]
+
+    monkeypatch.setattr(agent_mod, "web_search", fake_search)
+    _install_fake_fetch(monkeypatch)
+    mgr = agent_mod.AgentManager()
+    a = mgr.start("Research the best AI browsers in 2026")
+    a._thread.join(timeout=10)
+    assert a.status == "done"
+    actions = [f[1] for f in a.feed]
+    assert "search.web" in actions
+    assert "search.results" in actions
+    assert len(a.tabs) == 2
+    assert a.stats["pages"] == 2
+    assert a.summary, "agent must produce an evidence-based summary"
+    assert "Fake Page" in a.summary or "Plans" in a.summary
+
+
+def test_agent_marks_bot_check_pages(monkeypatch):
+    def fake_fetch(url, *, allow_private=False, **kw):
+        return FakeResult(
+            "<html><head><title>Just a moment...</title></head><body><p>Checking your browser before accessing this site.</p></body></html>",
+            url,
+        )
+
+    monkeypatch.setattr(agent_mod, "fetch", fake_fetch)
+    mgr = agent_mod.AgentManager()
+    a = mgr.start("Research https://blocked.example")
+    a._thread.join(timeout=10)
+    assert a.tabs[0].status == "error"
+    assert "bot-check" in a.tabs[0].text
+    assert a.stats["pages"] == 0
+    assert "No pages could be read" in a.summary

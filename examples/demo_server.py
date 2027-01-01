@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from astor.agent import AgentManager  # noqa: E402
 from astor.fetch import fetch  # noqa: E402
+from astor.search import search as web_search  # noqa: E402
 from astor.snapshot import snapshot_from_html  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -86,6 +87,18 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/agents":
             self._json({"agents": [a.to_dict() for a in MANAGER.list()]})
+            return
+
+        if path == "/api/search":
+            q = parse_qs(parsed.query).get("q", [""])[0]
+            if not q.strip():
+                self._json({"error": "q is required"}, status=400)
+                return
+            try:
+                results = web_search(q, limit=10, allow_private=ALLOW_PRIVATE)
+                self._json({"query": q, "results": [r.to_dict() for r in results]})
+            except Exception as exc:  # noqa: BLE001
+                self._json({"error": str(exc), "results": []}, status=502)
             return
 
         if path.startswith("/api/agents/"):

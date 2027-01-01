@@ -10,7 +10,8 @@
  */
 'use strict';
 const crypto = require('crypto');
-const { snapshotFromHtml } = require('./snapshot');
+const { snapshotFromHtml, looksLikeBotCheck } = require('./snapshot');
+const { search: webSearch } = require('./search');
 
 const URL_RE = /https?:\/\/[^\s"'<>\]]+/g;
 const BARE_RE = /\b(?:[a-z0-9-]+\.)+(?:com|org|io|dev|net|ai|co|in|info|biz|example)\b[^\s"'<>\]]*/gi;
@@ -83,6 +84,7 @@ class Agent {
     this.task = task;
     this.goal = goal;
     this.keywords = keywords;
+    this.summary = '';
     this.status = 'running';
     this.started = Date.now();
     this.stoppedAt = null;
@@ -118,8 +120,17 @@ class Agent {
       tabs: this.tabs.map((t) => t.toDict()),
       feed: this.feed,
       keywords: this.keywords,
+      summary: this.summary,
     };
   }
+}
+
+function searchQuery(task) {
+  let q = String(task || '').trim();
+  q = q.replace(/^(research|find|search|compare|look up|tell me about|what is|who is)\s+/i, '');
+  q = q.replace(/\s+(and summarise|summarize|report back|for me|please)$/i, '');
+  q = q.replace(/^the\s+/i, '');
+  return q.trim().replace(/^[ ."'“”]+|[ ."'“”]+$/g, '') || String(task || '');
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -142,11 +153,8 @@ class AgentManager {
         try { tab.title = new URL(u).hostname; } catch { tab.title = u; }
         agent.tabs.push(tab);
       }
-    } else {
-      const tab = new AgentTab('https://example.com');
-      tab.title = 'example.com';
-      agent.tabs.push(tab);
     }
+    // No URLs: the worker searches the web first (see _searchAndQueue).
     agent.log('act', 'agent.start', `task="${task.slice(0, 80)}"`);
     agent.log('ok', 'session.start', `${agent.id} · zero state · goal=${agent.goal}`);
     this.agents.set(agent.id, agent);
@@ -189,6 +197,10 @@ class AgentManager {
 
   async _run(agent) {
     try {
+      if (!agent.tabs.length) {
+        if (!(await this._waitIfPaused(agent))) return;
+        await this._searchAndQueue(agent);
+      }
       for (const tab of agent.tabs) {
         if (agent._stop) break;
         if (!(await this._waitIfPaused(agent))) break;
@@ -196,10 +208,63 @@ class AgentManager {
       }
     } finally {
       if (agent.status === 'running') {
+        this._summarise(agent);
         agent.status = 'done';
         agent.stoppedAt = Date.now();
         agent.log('ok', 'agent.done', `finished · ${agent.stats.pages} pages · goal=${agent.goal}`);
       }
+    }
+  }
+
+  async _searchAndQueue(agent) {
+    const query = searchQuery(agent.task);
+    agent.log('act', 'search.web', `\"${query}\"`);
+    let out = { results: [], source: 'none' };
+    try {
+      out = await webSearch(query, this.fetchFn, 5);
+    } catch (err) {
+      agent.log('err', 'search.web', `search failed: ${err && err.message || err}`);
+      return;
+    }
+    if (!out.results.length) {
+      agent.log('err', 'search.web', 'no results found' + (out.error ? ' (' + out.error + ')' : '') + ' — try adding a specific URL or topic');
+      return;
+    }
+    agent.log('ok', 'search.results', `${out.results.length} results via ${out.source}`);
+    for (const r of out.results) {
+      const tab = new AgentTab(r.url);
+      tab.title = r.title;
+      agent.tabs.push(tab);
+    }
+  }
+
+  _summarise(agent) {
+    const done = agent.tabs.filter((x) => x.status === 'done');
+    if (!done.length) {
+      agent.summary = 'No pages could be read. Check the URLs or your connection, then try again.';
+      return;
+    }
+    if (agent.goal === 'prices') {
+      const found = done.filter((x) => x.prices.length).map((x) => `${x.title}: ${x.prices.slice(0, 5).join(', ')}`);
+      agent.summary = found.length
+        ? 'Prices found — ' + found.join(' · ')
+        : 'Opened the pages but found no prices on them. The prices may be loaded by scripts Astor cannot run yet.';
+    } else if (agent.goal === 'keywords' && agent.keywords.length) {
+      const hits = [];
+      for (const tab of done) {
+        const low = tab.text.toLowerCase();
+        for (const kw of agent.keywords) {
+          const c = low.split(kw.toLowerCase()).length - 1;
+          if (c) hits.push(`${tab.title}: “${kw}” ×${c}`);
+        }
+      }
+      agent.summary = hits.length
+        ? 'Keyword hits — ' + hits.join(' · ')
+        : `No mentions of ${agent.keywords.join(', ')} found on the ${done.length} page(s) read.`;
+    } else {
+      agent.summary = done.slice(0, 4)
+        .map((x) => `${x.title} — ${String(x.text).replace(/\s+/g, ' ').trim().slice(0, 160)}`)
+        .join(' ');
     }
   }
 
@@ -220,6 +285,14 @@ class AgentManager {
     tab.ms = Math.round(result.elapsed_ms || 0);
     tab.url = result.final_url || tab.url;
     const snap = snapshotFromHtml(result.html, tab.url);
+    if (looksLikeBotCheck(snap.title, snap.text)) {
+      tab.status = 'error';
+      tab.progress = 100;
+      tab.title = snap.title || tab.url;
+      tab.text = 'This site showed a bot-check page instead of content. Astor cannot read it yet — it needs the browser-engine backend (see roadmap).';
+      agent.log('err', 'browser_snapshot', `${tab.title} · bot-check page, no content read`);
+      return;
+    }
     tab.title = snap.title || tab.url;
     tab.progress = 60;
     agent.stats.pages++;

@@ -158,4 +158,11 @@ function snapshotFromHtml(html, url) {
   };
 }
 
-module.exports = { snapshotFromHtml };
+const BOT_CHECK_MARKERS = ['just a moment', 'verify you are human', 'checking your browser', 'please complete the challenge', 'are you a robot'];
+
+function looksLikeBotCheck(title, text) {
+  const head = (String(title || '') + ' ' + String(text || '').slice(0, 300)).toLowerCase();
+  return BOT_CHECK_MARKERS.some((m) => head.includes(m));
+}
+
+module.exports = { snapshotFromHtml, looksLikeBotCheck };

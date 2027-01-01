@@ -17,6 +17,7 @@ const path = require('path');
 const { URL } = require('url');
 const { snapshotFromHtml } = require('./snapshot');
 const { AgentManager } = require('./agents');
+const { search: webSearch } = require('./search');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -113,6 +114,18 @@ function startServer(port, uiDir) {
           return sendJson(res, 200, { ...snap.toDict(), status: result.status, elapsed_ms: result.elapsed_ms, final_url: result.final_url });
         } catch (err) {
           return sendJson(res, 502, { error: String(err && err.message || err) });
+        }
+      }
+
+      // --- web search ---------------------------------------------------
+      if (req.method === 'GET' && pathname === '/api/search') {
+        const q = parsed.searchParams.get('q') || '';
+        if (!q.trim()) return sendJson(res, 400, { error: 'q is required' });
+        try {
+          const out = await webSearch(q, fetchUrl, 10);
+          return sendJson(res, 200, { query: q, results: out.results, source: out.source, error: out.error || '' });
+        } catch (err) {
+          return sendJson(res, 502, { error: String(err && err.message || err), results: [] });
         }
       }
 

@@ -56,3 +56,10 @@ def test_hidden_inputs_skipped():
 def test_nav_excluded_from_text():
     snap = snapshot_from_html(SAMPLE_HTML, "https://example.com/pricing")
     assert "Home" not in snap.text
+
+
+def test_bot_check_detected():
+    from astor.snapshot import looks_like_bot_check
+    assert looks_like_bot_check("Just a moment...", "Checking your browser before accessing the site.")
+    assert looks_like_bot_check("Verify you are human", "")
+    assert not looks_like_bot_check("Acme Pricing", "Starter plan costs $9 per month.")
