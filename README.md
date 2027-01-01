@@ -1,27 +1,46 @@
 # Astor
 
-**A headless browser for AI agents.**
+**A browser built for AI agents.**
 
-Astor gives every agent its own clean, isolated browser session. No window,
-no tabs, no extensions — just fetch, snapshot, act. An agent opens a page,
-reads a small snapshot with numbered element references, clicks or fills by
-reference, and moves on. Sessions start empty and leave nothing behind.
+Astor is your own browser program: its own window, its own tabs, its own
+address bar — not a tab inside Chrome or Edge. You give it a task
+(“Compare pricing on https://…”), and its agents fetch pages, snapshot them
+into readable text with numbered element refs (`e1`, `e2`, …), extract
+prices and keywords, and report back. Every agent runs in its own isolated
+session with zero state — nothing leaks between runs.
 
-## Why Astor exists
+![Astor home](https://raw.githubusercontent.com/D-Harsha-vardhan/Astor/main/astor-browser-home.html)
 
-Human browsers are built for one person looking at one page at a time. Agents
-do the opposite: thousands of pages, read and discarded. Astor keeps only what
-machines need:
+## Download (Windows)
 
-- **Fast sessions.** Fetch and snapshot in milliseconds, not seconds.
-- **Zero state.** Every session is a fresh sandbox. Cookies and logins never
-  leak between runs, so results stay reproducible.
-- **Agent-readable output.** Instead of screenshots, Astor returns readable
-  text plus element refs like `e3`. The model picks a ref; Astor acts on it.
-- **Safe by default.** Private and internal addresses are blocked, so an
-  agent cannot be pointed at local services.
+1. Go to the **[Releases](../../releases)** page and download
+   `Astor-Browser-Kit.zip` (or `Astor-Laptop-Kit.zip` for the Python version).
+2. Unzip it anywhere.
+3. Install **Node.js 18+** from https://nodejs.org (LTS) — only needed for
+   the desktop browser kit.
+4. Double-click **`RUN-ASTOR-BROWSER.bat`** inside the `desktop` folder.
+   First run installs the engine (~1 minute). After that, Astor opens in
+   its **own window** every time — no Chrome, no Edge.
 
-## Quick start
+Build a proper Windows installer instead:
+
+```bash
+cd desktop
+npm install
+npm run dist   # produces dist/Astor Setup 1.0.0.exe
+```
+
+## Run it (developer)
+
+### Desktop browser (no Python needed)
+
+```bash
+cd desktop
+npm install
+npm start
+```
+
+### Python engine + CLI
 
 ```bash
 python3 -m venv .venv
@@ -40,12 +59,24 @@ python3 -m venv .venv
 .venv/bin/python -m astor.cli compare https://example.com --format json
 ```
 
-Local dev servers: pass `--allow-private-network` to allow private IPs.
+On Windows use `.venv\Scripts\activate.bat` and `.venv\Scripts\python.exe`
+instead of `.venv/bin/...`.
 
-## Connect Astor to Claude Desktop
+## Settings & personal API key
 
-Astor ships an MCP server over stdio. Add this to `claude_desktop_config.json`
-(use absolute paths on your machine):
+Open **Settings** (gear icon, or type `astor://settings`) to add your own
+personal API key (OpenAI, Anthropic, Google Gemini, OpenRouter, …) so
+agents can use a smarter model to summarise pages and decide next steps.
+
+Your key is stored **only on your device**, in Astor's local storage. It is
+never uploaded to GitHub, never committed to this repo, and is only ever
+sent to the provider you choose. Without a key, Astor runs its built-in
+engine.
+
+## Connect Astor to Claude Desktop (MCP)
+
+Astor ships an MCP server over stdio. Add this to
+`claude_desktop_config.json` (use absolute paths on your machine):
 
 ```json
 {
@@ -59,39 +90,42 @@ Astor ships an MCP server over stdio. Add this to `claude_desktop_config.json`
 }
 ```
 
-Restart Claude Desktop, then try:
-
-> Use browser_navigate to open https://example.com, then browser_snapshot.
-
-> Open these three competitor pricing pages with browser_compare_prices and
-> put the monthly prices in a table.
-
 Tools: `browser_navigate`, `browser_snapshot`, `browser_click`,
 `browser_fill`, `browser_evaluate`, `browser_compare_prices`.
-
-`browser_click` follows plain links today. `browser_fill` and
-`browser_evaluate` need a JavaScript engine and land with the engine
-backend on the roadmap — see [docs/ROADMAP.md](docs/ROADMAP.md).
+`browser_click` follows plain links today; form filling and JavaScript
+evaluation land with the engine backend — see [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## How it works
 
 ```
-URL ──► fetch (SSRF guard, timing, redirects, cookies per session)
-    ──► snapshot (title, readable text, element refs, prices)
-    ──► agent acts (click e3, fill e5, navigate again)
+Task ──► agent parses URLs + goal (prices / keywords / research)
+     ──► fetch each page (SSRF guard, timing, redirects)
+     ──► snapshot (title, readable text, element refs, prices)
+     ──► extract + report, every step in the live activity feed
 ```
 
+- `astor/agent.py` — background agent engine (Python)
 - `astor/fetch.py` — HTTP fetch with timing and SSRF protection
 - `astor/snapshot.py` — HTML → title / readable text / element refs / prices
 - `astor/session.py` — isolated sessions (cookies + history per session)
 - `astor/cli.py` — `fetch` / `scrape` / `compare` commands
 - `astor/mcp_server.py` — MCP stdio server for Claude Desktop and Cursor
+- `desktop/` — the Astor desktop browser app (own window, built-in JS
+  server, no Python required): `main.js`, `server/`, `ui/`
+- `astor-browser-home.html` — the dark browser UI (black / red / white)
+
+## Hosting
+
+The Python server (`examples/demo_server.py`) runs anywhere Python does —
+Render, Railway, Fly.io, or PythonAnywhere. Build:
+`pip install -r requirements.txt`, start: `python examples/demo_server.py`.
+See [HOSTING-AND-LAPTOP-GUIDE.md](HOSTING-AND-LAPTOP-GUIDE.md).
 
 ## Roadmap
 
-Astor is built in stages. The Python MVP proves the interface. A
-browser-engine backend adds JavaScript-heavy pages. A native engine is the
-long-term goal. Details in [docs/ROADMAP.md](docs/ROADMAP.md).
+Astor is built in stages: Python MVP → desktop browser app → browser-engine
+backend (JavaScript-heavy pages) → native engine. Details in
+[docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Development
 
