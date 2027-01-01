@@ -465,8 +465,8 @@ svg{display:block}
 .codebox{background:#0d0d0f!important;border-color:#2c2c30!important;color:#e8e8ea!important}
 /* matrix wallpaper + homepage animation pass */
 .home{position:relative;isolation:isolate}
-.matrix-canvas{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.72}
-.matrix-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 50% 38%,transparent 40%,rgba(5,5,5,.82) 100%),linear-gradient(180deg,rgba(5,5,5,.55),transparent 22%,transparent 72%,rgba(5,5,5,.7))}
+.matrix-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;opacity:.72}
+.matrix-vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 50% 38%,transparent 40%,rgba(5,5,5,.82) 100%),linear-gradient(180deg,rgba(5,5,5,.55),transparent 22%,transparent 72%,rgba(5,5,5,.7))}
 .home-content{position:relative;z-index:2}
 .welcome{animation:fadeUp .7s cubic-bezier(.22,1,.36,1) both}
 .bigclock{text-shadow:0 0 34px rgba(225,6,0,.28),0 0 6px rgba(255,255,255,.12);animation:clockGlow 4.5s ease-in-out infinite}
@@ -677,8 +677,8 @@ function startMatrixRain(){
   const FONT=16;
   const GLYPHS="アカサタナハマヤラワ0123456789ABCDEF<>/\\{}[]#$%&*+=;:ASTORastor01";
   function resize(){
-    const r=view.getBoundingClientRect();
-    w=Math.max(320,Math.floor(r.width));h=Math.max(320,Math.floor(r.height));
+    w=Math.max(320,window.innerWidth||document.documentElement.clientWidth||320);
+    h=Math.max(320,window.innerHeight||document.documentElement.clientHeight||320);
     const dpr=Math.min(2,window.devicePixelRatio||1);
     canvas.width=w*dpr;canvas.height=h*dpr;
     canvas.style.width=w+"px";canvas.style.height=h+"px";
