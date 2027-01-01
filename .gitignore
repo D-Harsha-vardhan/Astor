@@ -7,3 +7,6 @@ dist/
 build/
 .DS_Store
 .env
+node_modules/
+desktop/dist/
+*.log
