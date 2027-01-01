@@ -6,8 +6,12 @@ Astor is your own browser program: its own window, its own tabs, its own
 address bar — not a tab inside Chrome or Edge. You give it a task
 (“Compare pricing on https://…”), and its agents fetch pages, snapshot them
 into readable text with numbered element refs (`e1`, `e2`, …), extract
-prices and keywords, and report back. Every agent runs in its own isolated
-session with zero state — nothing leaks between runs.
+prices and keywords, and report back with an evidence-based summary built
+from the pages actually read. No URL in the task? The agent searches the
+web itself (DuckDuckGo, with Bing fallback — no API key needed), opens the
+top results, and summarises them. Pages behind bot-checks are marked
+honestly as blocked instead of silently skipped. Every agent runs in its
+own isolated session with zero state — nothing leaks between runs.
 
 ## Download (Windows)
 
@@ -74,7 +78,7 @@ engine.
 
 ## Connect Astor to Claude Desktop (MCP)
 
-Astor ships an MCP server over stdio. Add this to
+Astor ships an MCP server over stdio. In the browser, open **Settings → Connect Astor to MCP** for a copy-paste config and connection status. Or add this to
 `claude_desktop_config.json` (use absolute paths on your machine):
 
 ```json
@@ -97,7 +101,10 @@ evaluation land with the engine backend — see [docs/ROADMAP.md](docs/ROADMAP.m
 ## How it works
 
 ```
-Task ──► agent parses URLs + goal (prices / keywords / research)
+Type words (not a URL) in the address bar to search the web inside Astor;
+results open as readable snapshots. Or click “Research with agent”.
+
+Task ──► agent parses URLs + goal (prices / keywords / research), or searches the web when no URL is given
      ──► fetch each page (SSRF guard, timing, redirects)
      ──► snapshot (title, readable text, element refs, prices)
      ──► extract + report, every step in the live activity feed
@@ -106,6 +113,7 @@ Task ──► agent parses URLs + goal (prices / keywords / research)
 - `astor/agent.py` — background agent engine (Python)
 - `astor/fetch.py` — HTTP fetch with timing and SSRF protection
 - `astor/snapshot.py` — HTML → title / readable text / element refs / prices
+- `astor/search.py` — web search (DuckDuckGo HTML, Bing fallback, redirect unwrapping)
 - `astor/session.py` — isolated sessions (cookies + history per session)
 - `astor/cli.py` — `fetch` / `scrape` / `compare` commands
 - `astor/mcp_server.py` — MCP stdio server for Claude Desktop and Cursor
