@@ -44,6 +44,7 @@ def _seed_demo_agents():
         return
     MANAGER.start("Compare pricing on https://example.com and https://www.wikipedia.org — report the cheapest plans and any prices found")
     MANAGER.start("Research https://example.com and summarise what this page is for")
+    MANAGER.start('Find "browser" mentions on https://news.ycombinator.com')
 
 
 class Handler(BaseHTTPRequestHandler):

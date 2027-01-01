@@ -91,8 +91,13 @@ function readBody(req) {
 function startServer(port, uiDir) {
   const manager = new AgentManager(fetchUrl);
   // Starter agents so a fresh Astor window isn't empty on first open.
-  manager.start('Compare pricing on https://example.com and https://www.wikipedia.org — report the cheapest plans and any prices found');
-  manager.start('Research https://example.com and summarise what this page is for');
+  // Seeded after listen() so the window opens instantly; each agent
+  // runs in the background and the UI polls its progress.
+  const seed = () => {
+    manager.start('Compare pricing on https://example.com and https://www.wikipedia.org — report the cheapest plans and any prices found');
+    manager.start('Research https://example.com and summarise what this page is for');
+    manager.start('Find "browser" mentions on https://news.ycombinator.com');
+  };
 
   const server = http.createServer(async (req, res) => {
     const parsed = new URL(req.url, 'http://127.0.0.1');
@@ -177,7 +182,7 @@ function startServer(port, uiDir) {
 
   return new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(port, '127.0.0.1', () => resolve(server));
+    server.listen(port, '127.0.0.1', () => { seed(); resolve(server); });
   });
 }
 

@@ -14,7 +14,8 @@ const path = require('path');
 const http = require('http');
 const { startServer } = require('./server/server');
 
-const PORT = 18772; // Astor's own local port (avoids clashes)
+const BASE_PORT = 18772; // Astor's own local port (avoids clashes)
+let PORT = BASE_PORT;
 let server = null;
 let win = null;
 
@@ -68,7 +69,19 @@ async function createWindow() {
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   try {
-    server = await startServer(PORT, path.join(__dirname, 'ui'));
+    // If the usual port is busy (e.g. an old Astor window still open),
+    // fall back to the next free ports instead of failing.
+    let started = false;
+    for (let p = BASE_PORT; p < BASE_PORT + 10 && !started; p++) {
+      try {
+        server = await startServer(p, path.join(__dirname, 'ui'));
+        PORT = p;
+        started = true;
+      } catch (e) {
+        if (e.code !== 'EADDRINUSE') throw e;
+      }
+    }
+    if (!started) throw new Error('No free local port for Astor server');
     await waitForServer(PORT);
   } catch (err) {
     console.error('Failed to start Astor server:', err);
