@@ -2,46 +2,9 @@
 
 **A browser built for AI agents.**
 
-Astor is your own browser program: its own window, its own tabs, its own
-address bar — not a tab inside Chrome or Edge. You give it a task
-(“Compare pricing on https://…”), and its agents fetch pages, snapshot them
-into readable text with numbered element refs (`e1`, `e2`, …), extract
-prices and keywords, and report back with an evidence-based summary built
-from the pages actually read. No URL in the task? The agent searches the
-web itself (DuckDuckGo, with Bing fallback — no API key needed), opens the
-top results, and summarises them. Pages behind bot-checks are marked
-honestly as blocked instead of silently skipped. Every agent runs in its
-own isolated session with zero state — nothing leaks between runs.
+Astor is your own browser built for AI agents rather than people: you give it a job in plain words — “compare pricing on these sites”, “find the cheapest plan”, “read these pages and tell me what they say” — and its agents open the pages, read them, pick out the prices, names and dates that matter, and come back with a short report based only on what they actually read. Technically, Astor is an agent-native browsing runtime that compiles every fetched document into a deterministic, linearised snapshot — normalised readable text, title metadata, price entities, and a stable reference-addressable element map (`e1`, `e2`, …) — so an agent (yours, via the CLI, or Claude Desktop / Cursor via the MCP stdio server) can navigate, snapshot, click, fill and evaluate without fighting human-oriented browser chrome. Each agent runs in an isolated, stateless session with zero state leaking between runs; with no URL supplied it performs its own web search (DuckDuckGo, Bing fallback, no API key needed), opens the top results, and grounds its summary strictly in fetched evidence — while bot-check pages are classified and honestly reported as blocked instead of silently skipped, and all egress is mediated by an SSRF guard that rejects private and loopback destinations by default.
 
-**In simple words:** Astor is a browser made for AI, not for people. You
-type a small job in plain words — for example, “find the cheapest price
-for this product” or “read these three pages and tell me what they say” —
-and Astor sends its own helpers to do the work. They open the pages,
-read them like a person would, pick out the important parts (prices,
-names, dates), and come back with a short, honest report based only on
-what they actually read. If a page refuses to open, Astor tells you
-instead of making something up. You can also connect Astor to Claude
-Desktop or Cursor, so your AI assistant can use Astor to browse the web
-for you.
-
-**In complex words:** Astor is an agent-native browsing runtime that
-decouples perception, planning, and actuation from the human-oriented
-chrome of legacy browsers. Each agent executes within an isolated,
-stateless session and compiles fetched documents into a deterministic,
-linearised snapshot — normalised readable text, title metadata, price
-entities extracted via typed pattern recognition, and a stable
-reference-addressable element map (`e1`, `e2`, …) that supports
-tool-mediated interaction (navigate, snapshot, click, fill, evaluate)
-over both a CLI surface and an MCP (Model Context Protocol) stdio
-server. When no URL is supplied, the agent performs autonomous query
-reformulation and search-engine retrieval (DuckDuckGo HTML with Bing
-fallback, including redirect-unwrapping), then grounds its final
-summary strictly in fetched evidence; bot-mitigation interstitials are
-classified and surfaced as first-class blocked states rather than
-silently elided. All network egress is mediated by an SSRF guard
-rejecting private and loopback destinations by default.
-
-![Astor homepage with Matrix rain wallpaper](docs/images/astor-home-matrix.png)
+![Astor agent page — summary, sources and activity](docs/images/astor-agent-page.png)
 
 ## Download (Windows)
 
