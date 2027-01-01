@@ -13,6 +13,8 @@ top results, and summarises them. Pages behind bot-checks are marked
 honestly as blocked instead of silently skipped. Every agent runs in its
 own isolated session with zero state — nothing leaks between runs.
 
+![Astor homepage with Matrix rain wallpaper](docs/images/astor-home-matrix.png)
+
 ## Download (Windows)
 
 1. Download `Astor-Browser-Kit.zip` (or `Astor-Laptop-Kit.zip` for the
